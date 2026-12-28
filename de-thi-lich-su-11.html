@@ -8,7 +8,7 @@
 <header><h1>Đề thi trắc nghiệm Lịch sử 11</h1><p>Chủ đề 3 và 4 · Phần I chọn đáp án · Phần II đúng/sai</p></header>
 <section class="card" id="start">
 <h2>Chọn phạm vi thi</h2>
-<p>Đề đầy đủ gồm 42 câu nhiều lựa chọn và 8 câu đúng/sai với 32 nhận định. Đáp án hiện sau khi nộp bài.</p>
+<p>Đề đầy đủ gồm 42 câu nhiều lựa chọn và 8 câu đúng/sai với 32 nhận định. Mỗi lần chọn, đáp án đúng sẽ hiện ngay.</p>
 <div class="row"><select id="scope" aria-label="Phạm vi thi"><option value="all">Cả hai chủ đề</option><option value="3">Chủ đề 3 · Đông Nam Á</option><option value="4">Chủ đề 4 · Lịch sử Việt Nam</option></select><button class="primary" id="begin">Bắt đầu thi</button></div>
 <p class="muted">Mỗi lựa chọn hoặc nhận định đúng được tính 1 điểm. Kết quả chỉ hiển thị trên thiết bị của bạn.</p>
 </section>
@@ -124,23 +124,23 @@ function render(){
  $('mc').setAttribute('aria-pressed',part==='mc');$('tf').setAttribute('aria-pressed',part==='tf');
  if(part==='mc'){
   q.options.forEach((o,j)=>{
-   let l='ABCD'[j],selected=a===l,correct=q.key.includes(l),cl=submitted?(correct?' correct':selected?' wrong':''):selected?' selected':'';
-   h+='<button class="option'+cl+'" data-choice="'+l+'" aria-pressed="'+selected+'" '+(submitted?'disabled':'')+'>'+(submitted&&correct?'<u>':'')+l+'. '+esc(o)+(submitted&&correct?'</u>':'')+'</button>';
+   let l='ABCD'[j],selected=a===l,correct=q.key.includes(l),revealed=submitted||a!==null,cl=revealed?(correct?' correct':selected?' wrong':''):'';
+   h+='<button class="option'+cl+'" data-choice="'+l+'" aria-pressed="'+selected+'" '+(revealed?'disabled':'')+'>'+(revealed&&correct?'<u>':'')+l+'. '+esc(o)+(revealed&&correct?'</u>':'')+'</button>';
   });
-  if(submitted)h+='<div class="feedback '+(a!==null&&q.key.includes(a)?'correct':'wrong')+'">Đáp án <u>'+q.key.split('').join(' hoặc ')+'</u>'+(a===null?' · Chưa trả lời':'')+'</div>';
+  if(submitted||a!==null)h+='<div role="status" class="feedback '+(a!==null&&q.key.includes(a)?'correct':'wrong')+'">'+(a===null?'Chưa trả lời. ':q.key.includes(a)?'Chính xác! ':'Chưa đúng. ')+'Đáp án <u>'+q.key.split('').join(' hoặc ')+'</u></div>';
  }else{
   h+='<div class="passage">'+q.passage.map(p=>'<p>'+esc(p)+'</p>').join('');
   if(q.table)h+='<table>'+q.table.map((r,j)=>'<tr>'+r.map(c=>'<'+(j?'td':'th')+'>'+esc(c)+'</'+(j?'td':'th')+'>').join('')+'</tr>').join('')+'</table>';
   h+='</div><p class="muted">Chọn Đúng hoặc Sai cho từng nhận định.</p>';
   q.statements.forEach((s,j)=>{
-   let key=q.keys[j]==='T';
+   let key=q.keys[j]==='T',revealed=submitted||a[j]!==null;
    h+='<div class="statement"><p><b>'+'abcd'[j]+')</b> '+esc(s)+'</p><div class="tf">';
    for(let v of [true,false]){
-    let selected=a[j]===v,cl=submitted?(v===key?' correct':selected?' wrong':''):selected?' selected':'';
-    h+='<button class="'+cl+'" data-i="'+j+'" data-v="'+v+'" aria-pressed="'+selected+'" '+(submitted?'disabled':'')+'>'+(v?'Đúng':'Sai')+'</button>';
+    let selected=a[j]===v,cl=revealed?(v===key?' correct':selected?' wrong':''):'';
+    h+='<button class="'+cl+'" data-i="'+j+'" data-v="'+v+'" aria-pressed="'+selected+'" '+(revealed?'disabled':'')+'>'+(v?'Đúng':'Sai')+'</button>';
    }
    h+='</div>';
-   if(submitted)h+='<div class="feedback '+(a[j]===key?'correct':'wrong')+'">Đáp án <u>'+(key?'Đúng':'Sai')+'</u>'+(a[j]===null?' · Chưa trả lời':'')+'</div>';
+   if(revealed)h+='<div role="status" class="feedback '+(a[j]===key?'correct':'wrong')+'">'+(a[j]===null?'Chưa trả lời. ':a[j]===key?'Chính xác! ':'Chưa đúng. ')+'Đáp án <u>'+(key?'Đúng':'Sai')+'</u></div>';
    h+='</div>';
   });
  }
