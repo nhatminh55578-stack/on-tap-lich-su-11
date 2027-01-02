@@ -14,7 +14,7 @@
 </section>
 <section id="exam" hidden>
 <div class="card" id="summary" hidden></div>
-<div class="card row" style="margin-bottom:14px"><button id="mc">Phần I</button><button id="tf">Phần II</button><button id="finish" class="primary">Nộp bài</button><button id="restart">Chọn đề khác</button></div>
+<div class="card row" style="margin-bottom:14px"><button id="mc">Phần I</button><button id="tf">Phần II</button><button id="finish" class="primary">Nộp bài</button><button id="shuffle" type="button">Xáo trộn câu hỏi</button><button id="restart">Chọn đề khác</button></div>
 <div class="layout">
 <section class="card" style="margin-top:0"><div id="question"></div><div class="nav"><button id="prev">← Trước</button><button class="primary" id="next">Tiếp →</button></div></section>
 <aside class="card" style="margin-top:0"><h3>Tiến độ</h3><div id="progress"></div><div class="track"><div class="bar" id="bar"></div></div><h3>Chuyển câu</h3><div id="grid" class="grid"></div><p class="muted">Xanh lá đã trả lời đủ. Vàng đang làm dở.</p></aside>
@@ -119,7 +119,7 @@ function totals(){
  sets.tf.forEach((q,i)=>answers.tf[i].forEach((a,j)=>{if(a!==null){count++;if(a===(q.keys[j]==='T'))score++}}));
  return {count,score,total};
 }
-function render(){
+function shuffleQuestions(){if(submitted)return;let qs=sets[part],ans=answers[part];for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]];[ans[i],ans[j]]=[ans[j],ans[i]]}pos[part]=0;render()}function render(){$('shuffle').disabled=submitted;$('shuffle').onclick=shuffleQuestions;
  let qs=sets[part],i=pos[part],q=qs[i],a=answers[part][i],h='<div class="meta">Chủ đề '+q.topic+' · Phần '+(part==='mc'?'I':'II')+' · Câu '+q.n+'</div><h2>'+esc(q.text)+'</h2>';
  $('mc').setAttribute('aria-pressed',part==='mc');$('tf').setAttribute('aria-pressed',part==='tf');
  if(part==='mc'){
